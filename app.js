@@ -83,6 +83,7 @@ async function boot() {
   for (const s of pop) $("popular").append(el("button", { class: "chip", onclick: () => go(s.code) }, s.code,
     el("span", { class: "w", text: (s.title || "").slice(0, 34) })));
   setupSearch();
+  setupDiffusionControls();
   window.addEventListener("hashchange", fromHash);
   window.addEventListener("resize", () => Object.values(S.charts).forEach((c) => c && c.resize()));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => S.data && render());
@@ -175,7 +176,7 @@ function render() {
   $("v-sub").textContent = `${compact(d.n_apps)} applications since 2001 · data as of ${d.as_of}, citations to ${d.citations_until}`;
   $("v-group").textContent = S.group && S.group !== d.code ?
     `You entered ${S.group}. Forecasts are made at subclass level (${d.code}); group-level detail is on the roadmap.` : "";
-  renderHorizon(); renderTiles(); drawActivity(); drawCD(); drawCDNeighbours(); drawGraph();
+  renderHorizon(); renderDiffusion(); renderTiles(); drawActivity(); drawCD(); drawCDNeighbours(); drawGraph();
   renderThreats(); renderOpps(); renderWhite(); renderKeywords(); renderAssignees(); renderPatents();
   renderAttention(); renderReliability();
 }
@@ -311,11 +312,30 @@ function drawCD() {
   const s = withForecast(h, "disruption", "cd_top_share_4q");
   const [solid, prov] = splitAt(s.obs, s.q, h.cd_final_until);
   const c = css("--s1");
+  const nH = h.quarters.length;
+  const lo = s.q.map((_, i) => (i < nH && h.cd_top_lo ? h.cd_top_lo[i] : null));
+  const band = s.q.map((_, i) => (i < nH && h.cd_top_hi && h.cd_top_lo && h.cd_top_hi[i] !== null && h.cd_top_lo[i] !== null
+    ? h.cd_top_hi[i] - h.cd_top_lo[i] : null));
   const o = baseOpt();
   o.legend = { data: ["Final (5-year window)", "Provisional", "Forecast"], top: 0, right: 0, textStyle: { color: css("--ink-2"), fontSize: 12 } };
   o.xAxis = xAxis(s.q); o.yAxis = yAxis((v) => pct(v, 0));
-  o.tooltip.valueFormatter = (v) => pct(v);
+  o.tooltip.formatter = (ps) => {
+    const i = ps[0].dataIndex, q = s.q[i];
+    const lines = [`<b>${esc(q)}</b>`];
+    if (i < nH && s.obs[i] !== null && s.obs[i] !== undefined) {
+      lines.push(`Highly disruptive share: ${pct(s.obs[i])}`);
+      if (h.cd_top_lo && h.cd_top_lo[i] !== null) lines.push(`80% range: ${pct(h.cd_top_lo[i])} – ${pct(h.cd_top_hi[i])}`);
+      const n = h.cd_scored_4q ? h.cd_scored_4q[i] : null, w = h.cd_window ? h.cd_window[i] : 4;
+      if (n !== null) lines.push(`${Math.round(n)} patents scored${w && w > 4 ? `, pooled over ${w} quarters (small field)` : ""}`);
+      if (i > s.q.indexOf(h.cd_final_until)) lines.push("Provisional: 5-year citation windows still open");
+    }
+    if (s.med[i] !== null) lines.push(`Forecast: ${pct(s.med[i])} (80%: ${pct(s.lo[i])} – ${pct(s.lo[i] + s.band[i])})`);
+    return lines.join("<br>");
+  };
   o.series = [
+    { name: "hist low", type: "line", data: lo, stack: "hb", symbol: "none", lineStyle: { opacity: 0 }, silent: true },
+    { name: "hist band", type: "line", data: band, stack: "hb", symbol: "none", lineStyle: { opacity: 0 },
+      areaStyle: { color: c, opacity: 0.10 }, silent: true },
     { name: "Final (5-year window)", type: "line", data: solid, symbol: "none", lineStyle: { width: 2, color: c }, itemStyle: { color: c },
       markArea: provisionalArea(s.q, h.cd_final_until, d.as_of, "windows still open"),
       markLine: { silent: true, symbol: "none", lineStyle: { color: css("--axis"), type: "solid" },
@@ -324,9 +344,11 @@ function drawCD() {
     ...fanSeries("cd", c, s),
   ];
   chart("ch-cd").setOption(o);
-  tableView("ch-cd-t", ["Quarter", "Highly disruptive share", "Mean CD", "Patents scored", "Forecast"],
-    s.q.map((q, i) => [q, pct(s.obs[i]), i < h.quarters.length ? num(h.cd_mean_4q[i], 3) : "–",
-      i < h.quarters.length ? compact(h.cd_scored_4q[i] || 0) : "–", pct(s.med[i])]).reverse());
+  tableView("ch-cd-t", ["Quarter", "Highly disruptive share", "80% range", "Patents scored", "Pooled quarters", "Forecast"],
+    s.q.map((q, i) => [q, pct(s.obs[i]),
+      i < nH && h.cd_top_lo && h.cd_top_lo[i] !== null ? `${pct(h.cd_top_lo[i])}–${pct(h.cd_top_hi[i])}` : "–",
+      i < nH ? compact(h.cd_scored_4q[i] || 0) : "–", i < nH && h.cd_window ? (h.cd_window[i] || "–") : "–",
+      pct(s.med[i])]).reverse());
 }
 
 function drawCDNeighbours() {

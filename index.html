@@ -8,6 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="vendor/echarts.min.js"></script>
+<script src="vendor/d3.min.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -47,6 +48,30 @@
       <div class="note" id="v-group"></div>
     </div>
 
+    <article class="card wide hero" id="diff-card">
+      <header>
+        <h2>Where this technology's knowledge travels</h2>
+        <div class="seg small" id="diff-view" role="radiogroup" aria-label="Diffusion view">
+          <button data-v="ripple" class="on">Ripple</button>
+          <button data-v="timeline">Timeline</button>
+          <button data-v="flow">Knowledge flow</button>
+        </div>
+        <div class="seg small" id="diff-layout" role="radiogroup" aria-label="Layout">
+          <button data-l="free" class="on">Free-form</button>
+          <button data-l="grouped">By CPC section</button>
+        </div>
+      </header>
+      <p class="takeaway" id="diff-takeaway"></p>
+      <div class="diff-canvas" id="diff-canvas">
+        <svg id="diff-svg" role="img" aria-label="Knowledge diffusion of this subclass"></svg>
+        <div class="diff-tip" id="diff-tip" hidden></div>
+      </div>
+      <div class="legend" id="diff-legend"></div>
+      <p class="desc" style="margin-top:8px">Each dot is a CPC subclass. A field joins when its patents cite the one before it
+        at least 1.5× more than expected, in two consecutive years (citing filings 1986 onward). Rings and timeline show how
+        far and when the knowledge spread; the dashed ring and band show what the models forecast next. Click a dot to open it.</p>
+    </article>
+
     <div class="tiles" id="tiles"></div>
 
     <div class="grid">
@@ -59,8 +84,9 @@
 
       <article class="card">
         <header><h2>Disruption (CD index)</h2><button class="tbl" data-for="ch-cd">Table</button></header>
-        <p class="desc">Share of patents in the top 10% of their grant-year cohort by 5-year CD index.
-          Shaded: 5-year citation windows still open, so values there are provisional.</p>
+        <p class="desc">Share of patents in the top 10% of their grant-year cohort by 5-year CD index. Small subclasses
+          are pooled over up to 16 quarters so the line stays continuous; the band is an 80% range, wider where few patents
+          are scored. Shaded: 5-year citation windows still open, so values there are provisional.</p>
         <div class="chart" id="ch-cd"></div><div class="tablewrap" id="ch-cd-t" hidden></div>
       </article>
 
@@ -140,6 +166,7 @@
   </section>
 </main>
 <div id="tooltip" class="tooltip" hidden></div>
+<script src="diffusion.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -113,3 +113,26 @@ td .t2 { color: var(--ink-2); font-size: 12px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stamp { display: none; }
 }
+
+/* knowledge diffusion hero */
+.card.hero { margin-bottom: 16px; }
+.card.hero > header { flex-wrap: wrap; }
+.takeaway { font-size: 15px; line-height: 1.55; margin: 6px 0 10px; color: var(--ink); max-width: 980px; }
+.diff-canvas { position: relative; border: 1px solid var(--grid); border-radius: 8px; overflow: hidden; }
+.diff-canvas svg { display: block; width: 100%; height: auto; max-height: 760px; }
+.diff-tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.5; max-width: 260px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.15); z-index: 5; }
+.diff-tip .t-title { font-weight: 600; margin-bottom: 2px; }
+.diff-tip .t-meta { color: var(--ink-2); }
+.ring-label { font-size: 11px; fill: var(--muted); }
+.section-label { font-size: 12px; font-weight: 600; fill: var(--ink-2); }
+.axis-label { font-size: 12px; fill: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.node-label { font-size: 11px; pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.seed-label { font-size: 13px; font-weight: 700; pointer-events: none; }
+.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ripple-ring { animation: ripple-pulse 3.2s ease-out infinite; }
+}
+@keyframes ripple-pulse { 0% { opacity: .55; } 100% { opacity: 0; stroke-width: .5; } }
+.legend .k { border: 0; }
