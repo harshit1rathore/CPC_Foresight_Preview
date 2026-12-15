@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="foresight-mode" content="static">
+<meta name="foresight-build" content="20261210233002">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CPC Foresight</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script src="vendor/echarts.min.js"></script>
-<script src="vendor/d3.min.js"></script>
+<link rel="stylesheet" href="style.css?v=20261210233002">
+<script src="vendor/echarts.min.js?v=20261210233002"></script>
+<script src="vendor/d3.min.js?v=20261210233002"></script>
 </head>
 <body>
 <header class="topbar">
@@ -30,11 +32,10 @@
 
 <main id="main">
   <section id="empty" class="empty">
-    <h1>See what is coming to your technology field</h1>
-    <p>Enter a CPC classification. The dashboard maps it to its subclass and shows how that
-      field and its neighbours are forecast to move over the next quarters: activity, disruption
-      (CD index), which fields are taking over its role, where new links are forming, and the
-      words and companies driving it.</p>
+    <h1>See where change to your technology field is coming from</h1>
+    <p>Enter a CPC classification. The dashboard maps it to its subclass and shows which other
+      fields are sending patents and ideas into it, how fast they are arriving, which of them are
+      disrupting it (CD index), and where this is heading over the next two years.</p>
     <div id="popular" class="chips"></div>
   </section>
 
@@ -48,9 +49,54 @@
       <div class="note" id="v-group"></div>
     </div>
 
+    <article class="card wide hero" id="in-card" hidden>
+      <header>
+        <h2 id="in-title">Where change in this field is coming from</h2>
+        <div class="seg small" id="in-sort" role="radiogroup" aria-label="Sort sources">
+          <button data-k="disruption" class="on">Most disruptive</button>
+          <button data-k="speed">Fastest growing</button>
+          <button data-k="size">Biggest</button>
+        </div>
+      </header>
+      <p class="takeaway" id="in-takeaway"></p>
+      <div class="in-grid">
+        <div>
+          <div class="chart in-bubble" id="ch-in-bubble"></div>
+          <p class="desc">Each bubble is a field sending patents and ideas into this one. Up: how often its patents that build
+            on this field's work turn out highly disruptive, i.e. later inventors cite them instead of the work they built on
+            (top 10% CD of their year; the dashed line is the 10% average). Across: how fast its patents arriving here are growing
+            compared with the field's other sources. Size: its share of this field's arriving applications and citations.
+            Only sources with enough evidence are plotted. Click a bubble or a row for the evidence.</p>
+        </div>
+        <div class="in-list" id="in-list"></div>
+      </div>
+      <div class="in-subs" id="in-subs">
+        <h3>Substitutes: fields doing similar work that are growing faster</h3>
+        <p class="desc">The chart above only sees disruptors that build on this field's patents. Many real substitutes never
+          cite the incumbent (electric drives do not cite engine patents). These are fields whose patents read most like this
+          field's, whose share of US filings is growing faster, ranked by both. Click a row for example applications that use
+          this field's own vocabulary.</p>
+        <div id="in-subs-list"></div>
+      </div>
+      <div class="in-detail" id="in-detail">
+        <h3 id="in-d-title"></h3>
+        <p class="desc" id="in-d-sub"></p>
+        <div class="in-charts">
+          <div><h4>Patents arriving</h4><p class="desc">Applications filed into this field whose main classification is the source field, per filing year.</p><div class="chart small" id="ch-in-F"></div></div>
+          <div><h4>Ideas arriving</h4><p class="desc">Share of this field's citations that go to the source field's patents.</p><div class="chart small" id="ch-in-I"></div></div>
+          <div><h4>Disruption of this field</h4><p class="desc">Share of the source's patents building on this field's work that are highly disruptive (later inventors cite them instead), 3-year pooled.</p><div class="chart small" id="ch-in-E"></div></div>
+        </div>
+        <div class="in-ex" id="in-examples"></div>
+      </div>
+      <details class="method">
+        <summary>How this is calculated, and how reliable it is</summary>
+        <div id="in-method"></div>
+      </details>
+    </article>
+
     <article class="card wide hero" id="diff-card">
       <header>
-        <h2>Where this technology's knowledge travels</h2>
+        <h2>Who builds on this field (where its knowledge travels)</h2>
         <div class="seg small" id="diff-view" role="radiogroup" aria-label="Diffusion view">
           <button data-v="ripple" class="on">Ripple</button>
           <button data-v="timeline">Timeline</button>
@@ -166,7 +212,8 @@
   </section>
 </main>
 <div id="tooltip" class="tooltip" hidden></div>
-<script src="diffusion.js"></script>
-<script src="app.js"></script>
+<script src="diffusion.js?v=20261210233002"></script>
+<script src="inbound.js?v=20261210233002"></script>
+<script src="app.js?v=20261210233002"></script>
 </body>
 </html>

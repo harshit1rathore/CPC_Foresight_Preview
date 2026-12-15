@@ -30,6 +30,7 @@ const compact = (x) => x >= 1e6 ? (x / 1e6).toFixed(1) + "M" : x >= 1e4 ? (x / 1
 // Static mode (exported site, no server): same page, data read from ./data/*.json and
 // CPC input resolved in the browser. Set by <meta name="foresight-mode" content="static">.
 const STATIC = document.querySelector('meta[name="foresight-mode"]')?.content === "static";
+const BUILD = document.querySelector('meta[name="foresight-build"]')?.content || "";
 function staticUrl(url) {
   if (url === "/api/index") return "data/index.json";
   if (url === "/api/backtest") return "data/backtest.json";
@@ -41,7 +42,7 @@ async function getJSON(url) {
   if (STATIC) {
     if (url.startsWith("/api/resolve")) return resolveLocal(decodeURIComponent(url.split("q=")[1] || ""));
     const u = staticUrl(url);
-    const r = await fetch(u);
+    const r = await fetch(BUILD ? `${u}?v=${BUILD}` : u);
     if (!r.ok) throw new Error(r.status === 404 ? "not in this export" : r.statusText);
     return r.json();
   }
@@ -83,7 +84,7 @@ async function boot() {
   for (const s of pop) $("popular").append(el("button", { class: "chip", onclick: () => go(s.code) }, s.code,
     el("span", { class: "w", text: (s.title || "").slice(0, 34) })));
   setupSearch();
-  setupDiffusionControls();
+  setupDiffusionControls(); setupInbound();
   window.addEventListener("hashchange", fromHash);
   window.addEventListener("resize", () => Object.values(S.charts).forEach((c) => c && c.resize()));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => S.data && render());
@@ -176,7 +177,7 @@ function render() {
   $("v-sub").textContent = `${compact(d.n_apps)} applications since 2001 · data as of ${d.as_of}, citations to ${d.citations_until}`;
   $("v-group").textContent = S.group && S.group !== d.code ?
     `You entered ${S.group}. Forecasts are made at subclass level (${d.code}); group-level detail is on the roadmap.` : "";
-  renderHorizon(); renderDiffusion(); renderTiles(); drawActivity(); drawCD(); drawCDNeighbours(); drawGraph();
+  renderHorizon(); renderInbound(); renderDiffusion(); renderTiles(); drawActivity(); drawCD(); drawCDNeighbours(); drawGraph();
   renderThreats(); renderOpps(); renderWhite(); renderKeywords(); renderAssignees(); renderPatents();
   renderAttention(); renderReliability();
 }
